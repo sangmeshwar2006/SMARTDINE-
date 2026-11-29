@@ -1,0 +1,29 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null && request.auth.token.admin == true;
+    }
+
+    // Public customer catalog. Customers can never create or modify catalog data.
+    match /menuItems/{itemId} { allow read: if true; allow write: if isAdmin(); }
+    match /categories/{categoryId} { allow read: if true; allow write: if isAdmin(); }
+    match /restaurantSettings/{settingId} { allow read, write: if isAdmin(); }
+    match /tables/{tableId} { allow read, write: if isAdmin(); }
+
+    // Customer sessions may read only their own orders. The callable function
+    // creates trusted order documents. Status and existing data are immutable.
+    match /orders/{orderId} {
+      allow read: if isAdmin() || (request.auth != null && resource.data.customerSessionId == request.auth.uid);
+      // Only the trusted callable function creates orders after validating
+      // menu prices and availability with the Admin SDK.
+      allow create: if false;
+      allow update, delete: if isAdmin();
+    }
+    match /waiterRequests/{requestId} {
+      allow create: if false;
+      allow read, update, delete: if isAdmin();
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}
