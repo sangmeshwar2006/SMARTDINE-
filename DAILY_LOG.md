@@ -11,3 +11,5 @@ Short notes on what changed each day. Add a new dated heading when you make prog
 
 - Fixed broken text encoding on the customer home page.
 - Made the / menu-search shortcut work and normalized search text so accented characters match.
+- Reused normalized, accent-insensitive matching on the dedicated menu search page.
+- Added a helpful empty state when a search has no matches.
