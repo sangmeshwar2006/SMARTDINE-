@@ -18,6 +18,8 @@ Create documents in `menuItems` with fields `name`, `description`, `price` (numb
 
 The QR URL accepts `?table=T07`. That value remains in the browser session as the table ID. The UI displays the customer-friendly table number (`07`) and carries both values into order records and waiter requests.
 
+The cart is saved in session storage, so it survives page reloads in the same tab. It is cleared when the browser session ends or the tab's site data is cleared.
+
 ## Trust and access
 
 `placeCustomerOrder` and `requestRestaurantWaiter` are callable Cloud Functions. Order placement reads current prices and availability from Firestore, calculates the bill, and creates a pending order using the authenticated anonymous UID. Waiter requests verify that the QR table exists before creating a pending request. Direct customer order or waiter-request writes, order status changes, and deletes are denied by `firestore.rules`. Customer clients can read the public menu. Admin browser access requires a Firebase Auth custom claim `admin: true`; only that claim can edit menu data, update order status, and read or manage waiter requests, settings, and tables. The separate Admin Web must provision and assign this trusted custom claim.
