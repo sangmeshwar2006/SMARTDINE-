@@ -3,6 +3,7 @@ import type { CartItem, MenuItem, Order } from '../types'
 import { createOrder, listenMenu, listenOrders } from '../services/firestore'
 import { firebaseConfigured } from '../firebase/config'
 import { makeSessionId } from '../utils/format'
+import { loadCart, saveCart } from '../utils/cartStorage'
 import { ensureAnonymousAuth } from '../firebase/config'
 
 type ContextValue = { tableId: string; sessionId: string; menu: MenuItem[]; menuLoading: boolean; ordersError: boolean; offline: boolean; firebaseReady: boolean; cart: CartItem[]; orders: Order[]; cartCount: number; subtotal: number; addToCart: (item: MenuItem, note?: string) => void; changeQty: (id: string, delta: number, note?: string) => void; clearCart: () => void; placeOrder: () => Promise<string> }
@@ -21,17 +22,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [tableId, setTableId] = useState(() => params.get('table') || sessionStorage.getItem('smartdine-table') || '')
   const [sessionId, setSessionId] = useState(makeSessionId)
   const [menu, setMenu] = useState<MenuItem[]>(firebaseConfigured ? [] : demoMenu), [menuLoading, setMenuLoading] = useState(true), [offline, setOffline] = useState(!navigator.onLine)
-  const [cart, setCart] = useState<CartItem[]>(() => {
-    try {
-      const saved = sessionStorage.getItem('smartdine-cart')
-      const parsed: unknown = saved ? JSON.parse(saved) : []
-      return Array.isArray(parsed) ? parsed as CartItem[] : []
-    } catch {
-      return []
-    }
-  }), [orders, setOrders] = useState<Order[]>([])
+  const [cart, setCart] = useState<CartItem[]>(loadCart), [orders, setOrders] = useState<Order[]>([])
   const [ordersError, setOrdersError] = useState(false)
-  useEffect(() => { try { sessionStorage.setItem('smartdine-cart', JSON.stringify(cart)) } catch {} }, [cart])
+  useEffect(() => saveCart(cart), [cart])
   useEffect(() => { if (params.get('table')) { sessionStorage.setItem('smartdine-table', params.get('table')!); setTableId(params.get('table')!) } }, [])
   useEffect(() => { const up = () => setOffline(false), down = () => setOffline(true); window.addEventListener('online', up); window.addEventListener('offline', down); return () => { window.removeEventListener('online', up); window.removeEventListener('offline', down) } }, [])
   useEffect(() => listenMenu((items) => { setMenu(items); setMenuLoading(false) }, () => setMenuLoading(false)), [])
