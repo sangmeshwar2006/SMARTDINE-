@@ -5,10 +5,10 @@ import { useApp } from '../context/AppContext'
 import { OfflineNotice } from '../components/Layout'
 import MenuCard from '../components/MenuCard'
 import { normalizeSearch, tableLabel } from '../utils/format'
-
-const categories=['All','Starters','Main Course','Pizza','Burgers','Biryani','Beverages','Desserts']
+import { getMenuCategories } from '../utils/menu'
 export default function Home(){
  const {tableId,menu,menuLoading}=useApp(),[category,setCategory]=useState('All'),[search,setSearch]=useState('')
+ const categories=useMemo(()=>getMenuCategories(menu),[menu])
  const searchRef=useRef<HTMLInputElement>(null)
  useEffect(()=>{const onKeyDown=(event:KeyboardEvent)=>{if(event.key==='/'&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&!(event.target instanceof HTMLInputElement)&&!(event.target instanceof HTMLTextAreaElement)){event.preventDefault();searchRef.current?.focus()}};window.addEventListener('keydown',onKeyDown);return()=>window.removeEventListener('keydown',onKeyDown)},[])
  const query=normalizeSearch(search)
